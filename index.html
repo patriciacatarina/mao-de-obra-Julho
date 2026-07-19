@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mão de Obra — Hotel Privê do Atalaia | Julho 2024 × 2025 × 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b2e; --panel2:#1c2340; --border:#252d4a;
+  --ink:#e6e9f2; --muted:#8b93ad; --indigo:#6366f1; --indigo2:#818cf8;
+  --green:#34d399; --red:#f87171; --amber:#fbbf24; --cyan:#22d3ee;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:14px}
+.wrap{max-width:1280px;margin:0 auto;padding:32px 24px 64px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:28px}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--indigo2);font-weight:600;margin-bottom:6px}
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+h1 span{color:var(--indigo2)}
+.sub{color:var(--muted);margin-top:4px;font-size:13px}
+.badge{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;color:var(--muted)}
+.badge b{color:var(--ink)}
+h2{font-size:15px;font-weight:700;margin:36px 0 14px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:4px;height:18px;background:var(--indigo);border-radius:2px;display:inline-block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px;position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--indigo)}
+.kpi.g::after{background:var(--green)} .kpi.r::after{background:var(--red)} .kpi.a::after{background:var(--amber)} .kpi.c::after{background:var(--cyan)}
+.kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.kpi .val{font-size:24px;font-weight:800;margin:6px 0 2px;letter-spacing:-.02em}
+.kpi .det{font-size:12px;color:var(--muted)}
+.kpi .det .up{color:var(--red);font-weight:600} .kpi .det .down{color:var(--green);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px}
+.card h3{font-size:13px;font-weight:700;margin-bottom:4px}
+.card .hint{font-size:12px;color:var(--muted);margin-bottom:14px}
+.chart{position:relative;height:300px}
+.chart.tall{height:360px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;
+  padding:10px 12px;border-bottom:1px solid var(--border);font-weight:600}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+td{padding:10px 12px;border-bottom:1px solid #1e2542}
+tr:last-child td{border-bottom:none}
+tr.total td{font-weight:800;background:var(--panel2)}
+.pos{color:var(--red);font-weight:600}.neg{color:var(--green);font-weight:600}.mut{color:var(--muted)}
+.alerts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.alert{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:10px;padding:16px 18px}
+.alert.red{border-left-color:var(--red)} .alert.blue{border-left-color:var(--indigo)}
+.alert b{display:block;font-size:13px;margin-bottom:6px}
+.alert p{font-size:12.5px;color:var(--muted);line-height:1.55}
+.alert .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 8px;border-radius:20px;margin-bottom:8px}
+.tag.risco{background:rgba(248,113,113,.15);color:var(--red)}
+.tag.atencao{background:rgba(251,191,36,.15);color:var(--amber)}
+.tag.dados{background:rgba(99,102,241,.18);color:var(--indigo2)}
+.recs{counter-reset:rec}
+.rec{display:flex;gap:14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.rec::before{counter-increment:rec;content:counter(rec,decimal-leading-zero);font-weight:800;color:var(--indigo2);font-size:16px}
+.rec div b{font-size:13px;display:block;margin-bottom:3px}
+.rec div p{font-size:12.5px;color:var(--muted);line-height:1.5}
+footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+.tablewrap table{min-width:720px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.field{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:15px 17px}
+.field b{font-size:13px;display:block;margin-bottom:5px;color:var(--indigo2)}
+.field p{font-size:12.5px;color:var(--muted);line-height:1.55}
+.field .pri{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+.pri.alta{background:rgba(248,113,113,.15);color:var(--red)}
+.pri.media{background:rgba(251,191,36,.15);color:var(--amber)}
+@media(max-width:640px){
+  .wrap{padding:20px 14px 48px}
+  header{flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:20px}
+  h1{font-size:20px}
+  .sub{font-size:12px}
+  .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
+  .kpi{padding:12px 14px}
+  .kpi .val{font-size:19px}
+  .kpi .lbl{font-size:10px}
+  h2{font-size:14px;margin:28px 0 12px}
+  .card{padding:14px}
+  .chart{height:240px}
+  .chart.tall{height:300px}
+  table{font-size:12px}
+  th,td{padding:8px 9px}
+  .rec{padding:12px 13px;gap:11px}
+}
+@media(max-width:380px){.kpis{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="eyebrow">Grupo Martins · Hotel Privê do Atalaia</div>
+    <h1>Mão de Obra Extra — <span>Julho 2024 × 2025 × 2026</span></h1>
+    <div class="sub">Comparativo consolidado de prestadores e diaristas · Hotel + Restaurante/Cozinha · Base: 3 planilhas operacionais</div>
+  </div>
+  <div class="badge">Total Jul/26: <b>R$ 73.869</b> · 51 prestadores · 7 setores</div>
+</header>
+
+<!-- KPIs -->
+<div class="kpis">
+  <div class="kpi"><div class="lbl">Total Julho/2026</div><div class="val">R$ 73.869</div><div class="det">2024: R$ 59.175 · 2025: R$ 55.333</div></div>
+  <div class="kpi r"><div class="lbl">Variação 2025 → 2026</div><div class="val">+33,5%</div><div class="det"><span class="up">+R$ 18.536</span> em um ano</div></div>
+  <div class="kpi a"><div class="lbl">Variação 2024 → 2026</div><div class="val">+24,8%</div><div class="det">Média de <span class="up">+11,7% a.a.</span></div></div>
+  <div class="kpi c"><div class="lbl">Prestadores</div><div class="val">51</div><div class="det">2024: 58 · 2025: 51 <span class="down">(−12%)</span></div></div>
+  <div class="kpi r"><div class="lbl">Custo médio / prestador</div><div class="val">R$ 1.448</div><div class="det">2024: R$ 1.020 → <span class="up">+42%</span></div></div>
+  <div class="kpi a"><div class="lbl">Vagas provisionadas s/ nome (Jul/26)</div><div class="val">R$ 10.571</div><div class="det">8 posições em aberto · 14,3% do total</div></div>
+</div>
+
+<h2>Evolução anual</h2>
+<div class="grid2">
+  <div class="card">
+    <h3>Custo total × custo médio por prestador</h3>
+    <div class="hint">O total cresce puxado pelo custo unitário, não pelo headcount — menos gente, custando mais.</div>
+    <div class="chart"><canvas id="chEvol"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>Hotel × Restaurante (totais declarados nas planilhas)</h3>
+    <div class="hint">O Restaurante/Cozinha responde por ~57% do custo total em 2026 e cresceu 39% desde 2024.</div>
+    <div class="chart"><canvas id="chSplit"></canvas></div>
+  </div>
+</div>
+
+<h2>Setores</h2>
+<div class="grid2">
+  <div class="card">
+    <h3>Custo por setor — 3 anos</h3>
+    <div class="hint">Cozinha/Hamburgueria/Pizzaria é o maior centro de custo nos 3 anos: +83% desde 2024.</div>
+    <div class="chart tall"><canvas id="chSetores"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>Variação 2025 → 2026 por setor</h3>
+    <div class="hint">Todos os setores ativos subiram. Recepção (+145%) e Caixas (+177%) partiram de bases atipicamente baixas em 2025.</div>
+    <div class="chart tall"><canvas id="chVar"></canvas></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h3>Pareto — concentração de custo Julho/2026</h3>
+  <div class="hint">Dois setores (Cozinha + Bares/Atendimento) concentram 53,6% do custo total; quatro setores concentram 79%.</div>
+  <div class="chart"><canvas id="chPareto"></canvas></div>
+</div>
+
+<h2>Ranking detalhado por setor</h2>
+<div class="card tablewrap" style="padding:0">
+<table>
+  <thead><tr>
+    <th>Setor</th><th class="num">Jul/2024</th><th class="num">Jul/2025</th><th class="num">Jul/2026</th>
+    <th class="num">Δ 25→26</th><th class="num">Δ 24→26</th><th class="num">% do total 26</th>
+  </tr></thead>
+  <tbody>
+    <tr><td>Cozinha / Hamburgueria / Pizzaria</td><td class="num">13.463</td><td class="num">22.049</td><td class="num">24.641</td><td class="num pos">+11,8%</td><td class="num pos">+83,0%</td><td class="num">33,4%</td></tr>
+    <tr><td>Bares e Atendimento</td><td class="num">12.851</td><td class="num">11.037</td><td class="num">14.985</td><td class="num pos">+35,8%</td><td class="num pos">+16,6%</td><td class="num">20,3%</td></tr>
+    <tr><td>Governança e Lavanderia</td><td class="num">8.739</td><td class="num">8.204</td><td class="num">9.673</td><td class="num pos">+17,9%</td><td class="num pos">+10,7%</td><td class="num">13,1%</td></tr>
+    <tr><td>Segurança</td><td class="num">6.530</td><td class="num">6.660</td><td class="num">9.380</td><td class="num pos">+40,8%</td><td class="num pos">+43,6%</td><td class="num">12,7%</td></tr>
+    <tr><td>Recepção</td><td class="num">6.010</td><td class="num">3.133</td><td class="num">7.680</td><td class="num pos">+145,1%</td><td class="num pos">+27,8%</td><td class="num">10,4%</td></tr>
+    <tr><td>Conservação, Limpeza e Manutenção</td><td class="num">4.062</td><td class="num">3.290</td><td class="num">4.850</td><td class="num pos">+47,4%</td><td class="num pos">+19,4%</td><td class="num">6,6%</td></tr>
+    <tr><td>Caixas</td><td class="num">3.140</td><td class="num">960</td><td class="num">2.660</td><td class="num pos">+177,1%</td><td class="num neg">−15,3%</td><td class="num">3,6%</td></tr>
+    <tr><td>Beach Club <span class="mut">(descontinuado)</span></td><td class="num">3.390</td><td class="num mut">—</td><td class="num mut">—</td><td class="num mut">—</td><td class="num neg">−100%</td><td class="num mut">—</td></tr>
+    <tr><td>Almoxarifado <span class="mut">(absorvido pela Cozinha)</span></td><td class="num">990</td><td class="num mut">—</td><td class="num mut">—</td><td class="num mut">—</td><td class="num neg">−100%</td><td class="num mut">—</td></tr>
+    <tr class="total"><td>TOTAL</td><td class="num">59.175</td><td class="num">55.333</td><td class="num">73.869</td><td class="num pos">+33,5%</td><td class="num pos">+24,8%</td><td class="num">100%</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Alertas e achados de auditoria</h2>
+<div class="alerts">
+  <div class="alert red">
+    <span class="tag risco">Risco financeiro</span>
+    <b>Pagamentos a maior em Julho/2024 — R$ 1.976</b>
+    <p>7 prestadores receberam acima do devido (anotações "PAGO MAIOR"), somando R$ 1.066, além de 1 lançamento marcado como <i>duplicado</i> de R$ 910 (ajudante de madrugada). Sem controle sistêmico, o erro se repete todo mês de alta temporada.</p>
+  </div>
+  <div class="alert red">
+    <span class="tag risco">Exposição trabalhista</span>
+    <b>Sem CPF ou CPF inválido: 37 registros nos 3 anos</b>
+    <p>2024: 18 · 2025: 6 · 2026: 13 registros sem CPF ou fora do padrão. Diaristas pagos sem identificação completa geram risco fiscal (RPA/INSS) e impossibilitam rastrear histórico do prestador.</p>
+  </div>
+  <div class="alert">
+    <span class="tag atencao">Provisão em aberto</span>
+    <b>R$ 10.571 provisionados sem pessoa contratada (Jul/26)</b>
+    <p>8 linhas como "PENDENTE CONTRATAÇÃO", "ESTOQUISTA - CONTRATAR" e "NOVA CAIXA" estão no total a pagar. Se as vagas não fecharem, o realizado será ~R$ 63.300 (+14% vs 25, não +33%).</p>
+  </div>
+  <div class="alert">
+    <span class="tag atencao">Rotatividade</span>
+    <b>Desistências: 9 casos custaram R$ 2.135</b>
+    <p>5 desistências em 2024 e 4 em 2026 (camareiras, recepção, confeitaria, cumin). Além do valor pago, cada desistência gera recontratação e retrabalho de treinamento no pico da temporada.</p>
+  </div>
+  <div class="alert blue">
+    <span class="tag dados">Qualidade de dados</span>
+    <b>Datas incorretas e nomes divergentes</b>
+    <p>A planilha de 2026 contém várias datas grafadas como "2025"; há períodos como "04/07/2012" e "10/01/1900". A mesma camareira aparece como "JOYCE" (2024) e "JOICE" (2025/26) — só o CPF revela que trabalha há 3 temporadas.</p>
+  </div>
+  <div class="alert blue">
+    <span class="tag dados">Retenção baixa</span>
+    <b>Apenas ~10 prestadores retornam entre temporadas</b>
+    <p>De ~51-58 prestadores/ano, menos de 20% se repetem no ano seguinte. Recontratar do zero encarece: o custo médio por prestador subiu 42% em 2 anos, acima de qualquer reajuste salarial de mercado.</p>
+  </div>
+</div>
+
+<h2>O que falta na planilha — campos recomendados</h2>
+<div class="fields">
+  <div class="field"><b>Valor pago + data do pagamento <span class="pri alta">Alta</span></b>
+    <p>Hoje o pago vira anotação de texto ("PAGO R$ 960 SOBRA R$ 60"). Sem coluna numérica não há conciliação, saldo devedor nem detecção automática de pagamento a maior.</p></div>
+  <div class="field"><b>Nº de diárias e valor da diária separados <span class="pri alta">Alta</span></b>
+    <p>A coluna VALOR ora é diária, ora é total. Com "diárias × valor" em campos numéricos, o total vira fórmula e erros de digitação somem.</p></div>
+  <div class="field"><b>Receita / ocupação do período <span class="pri alta">Alta</span></b>
+    <p>O dado mais importante ausente: sem receita do hotel e do restaurante não dá para saber se +33% de custo é problema ou crescimento saudável. O indicador-chave é <i>custo de MO ÷ receita</i> (hotelaria opera entre 30-40%).</p></div>
+  <div class="field"><b>Status padronizado <span class="pri alta">Alta</span></b>
+    <p>ATIVO / DESISTIU / PAGO / PENDENTE / VAGA EM ABERTO em coluna própria — hoje "DESISTIU" vai dentro do nome e vaga pendente entra no total como se fosse contratado.</p></div>
+  <div class="field"><b>CPF validado + chave Pix <span class="pri alta">Alta</span></b>
+    <p>37 registros sem CPF ou fora do padrão nos 3 anos. CPF validado é a chave que une "JOYCE" e "JOICE" na mesma pessoa e reduz exposição fiscal (RPA/INSS).</p></div>
+  <div class="field"><b>Empresa / centro de custo <span class="pri media">Média</span></b>
+    <p>Hotel × Restaurante hoje é inferido pela posição na planilha. Uma coluna explícita permite consolidar com o financeiro do grupo e cruzar com o ERP.</p></div>
+  <div class="field"><b>Datas em formato de data <span class="pri media">Média</span></b>
+    <p>Períodos como "05/07 a 28/07", "19,20,21" e datas texto quebram qualquer cálculo. Início e fim em células de data reais permitem calcular dias trabalhados automaticamente.</p></div>
+  <div class="field"><b>Aprovador + comprovante <span class="pri media">Média</span></b>
+    <p>Quem autorizou a contratação e o pagamento (hoje só há nomes soltos no rodapé). Coluna de aprovador + link do recibo/RPA fecha a trilha de auditoria.</p></div>
+  <div class="field"><b>Histórico dos 12 meses <span class="pri media">Média</span></b>
+    <p>Só existe julho. Com todos os meses dá para medir sazonalidade real, comparar alta × baixa temporada e planejar contratações antes do pico.</p></div>
+</div>
+
+<h2>Recomendações prioritárias</h2>
+<div class="recs">
+  <div class="rec"><div><b>Cadastro único de prestadores (CPF obrigatório)</b><p>Base central com CPF validado, chave Pix, função e histórico de temporadas. Elimina duplicidades, nomes divergentes e a exposição fiscal dos 37 registros sem identificação.</p></div></div>
+  <div class="rec"><div><b>Conciliação automática "devido × pago"</b><p>Coluna de valor pago com validação contra o calculado (diárias × dias). Os R$ 1.976 pagos a maior em 2024 seriam bloqueados antes do pagamento, não anotados depois.</p></div></div>
+  <div class="rec"><div><b>Separar provisão de realizado</b><p>Vagas pendentes (R$ 10.571) devem ficar em coluna própria de forecast. Hoje o "total a pagar" mistura contratado com intenção de contratar, distorcendo o número levado à diretoria.</p></div></div>
+  <div class="rec"><div><b>Investigar a Cozinha (+83% em 2 anos)</b><p>Maior centro de custo e maior crescimento absoluto (+R$ 11.178 desde 2024). Validar se o crescimento acompanha receita do restaurante ou se há inflação de diárias (cozinheiro diarista saltou de R$ 100-200/dia para R$ 2.800/quinzena).</p></div></div>
+  <div class="rec"><div><b>Programa de retorno de temporada</b><p>Bônus de recontratação para quem volta (Joice, Jaime, Paulo Sávio, Robson já retornam por conta própria). Reter 30% a mais reduz desistências, treinamento e a pressão que elevou o custo médio em 42%.</p></div></div>
+</div>
+
+<footer>
+  <span>Fontes: MÃO_DE_OBRA_JULHO_24 · MÃO_DE_OBRA_JULHO_2025 · PLANILHA_JULHO_26 — valores conferidos contra os totais declarados em cada planilha.</span>
+  <span>Gerado em 19/07/2026 · Padrão Midnight Executive</span>
+</footer>
+</div>
+
+<script>
+const C = {ink:'#e6e9f2', muted:'#8b93ad', grid:'#252d4a', indigo:'#6366f1', indigo2:'#818cf8',
+  green:'#34d399', red:'#f87171', amber:'#fbbf24', cyan:'#22d3ee'};
+Chart.defaults.font.family = "'Inter',sans-serif";
+Chart.defaults.color = C.muted;
+Chart.defaults.borderColor = C.grid;
+const brl = v => 'R$ ' + v.toLocaleString('pt-BR');
+
+// Evolução anual: total (barras) + custo médio (linha, eixo secundário)
+new Chart(chEvol, {data:{labels:['Jul/2024','Jul/2025','Jul/2026'],datasets:[
+  {type:'bar',label:'Total (R$)',data:[59175,55333,73869],backgroundColor:['#6366f1cc','#6366f1cc','#818cf8'],borderRadius:6,yAxisID:'y'},
+  {type:'line',label:'Custo médio/prestador (R$)',data:[1020,1085,1448],borderColor:C.amber,backgroundColor:C.amber,tension:.3,yAxisID:'y1',pointRadius:5}
+]},options:{maintainAspectRatio:false,plugins:{legend:{labels:{color:C.ink,boxWidth:12}},
+  tooltip:{callbacks:{label:c=>c.dataset.label+': '+brl(c.parsed.y)}}},
+  scales:{y:{ticks:{callback:v=>(v/1000)+'k'}},y1:{position:'right',grid:{display:false},ticks:{callback:v=>brl(v)}}}}});
+
+// Hotel x Restaurante stacked
+new Chart(chSplit, {type:'bar',data:{labels:['Jul/2024','Jul/2025','Jul/2026'],datasets:[
+  {label:'Hotel',data:[25341,21287,31583],backgroundColor:'#6366f1',borderRadius:4},
+  {label:'Restaurante/Cozinha',data:[30444,34046,42286],backgroundColor:'#22d3ee',borderRadius:4},
+  {label:'Beach Club',data:[3390,0,0],backgroundColor:'#fbbf24',borderRadius:4}
+]},options:{maintainAspectRatio:false,plugins:{legend:{labels:{color:C.ink,boxWidth:12}},
+  tooltip:{callbacks:{label:c=>c.dataset.label+': '+brl(c.parsed.y)}}},
+  scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>(v/1000)+'k'}}}}});
+
+// Setores 3 anos (horizontal grouped)
+const setores=['Cozinha/Hamb./Pizzaria','Bares/Atendimento','Governança/Lavanderia','Segurança','Recepção','Conserv./Manutenção','Caixas'];
+new Chart(chSetores,{type:'bar',data:{labels:setores,datasets:[
+  {label:'2024',data:[13463,12851,8739,6530,6010,4062,3140],backgroundColor:'#3b4270',borderRadius:3},
+  {label:'2025',data:[22049,11037,8204,6660,3133,3290,960],backgroundColor:'#6366f1',borderRadius:3},
+  {label:'2026',data:[24641,14985,9673,9380,7680,4850,2660],backgroundColor:'#22d3ee',borderRadius:3}
+]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{labels:{color:C.ink,boxWidth:12}},
+  tooltip:{callbacks:{label:c=>c.dataset.label+': '+brl(c.parsed.x)}}},
+  scales:{x:{ticks:{callback:v=>(v/1000)+'k'}}}}});
+
+// Variação 25->26
+const varData=[11.8,35.8,17.9,40.8,145.1,47.4,177.1];
+new Chart(chVar,{type:'bar',data:{labels:setores,datasets:[{label:'Δ% 2025→2026',data:varData,
+  backgroundColor:varData.map(v=>v>60?'#f87171':v>30?'#fbbf24':'#34d399'),borderRadius:4}]},
+options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},
+  tooltip:{callbacks:{label:c=>'+'+c.parsed.x.toFixed(1)+'%'}}},
+  scales:{x:{ticks:{callback:v=>v+'%'}}}}});
+
+// Pareto 2026
+const pv=[24641,14985,9673,9380,7680,4850,2660];
+let acc=0; const tot26=pv.reduce((a,b)=>a+b,0);
+const cum=pv.map(v=>{acc+=v;return +(acc/tot26*100).toFixed(1)});
+new Chart(chPareto,{data:{labels:setores,datasets:[
+  {type:'bar',label:'Custo 2026',data:pv,backgroundColor:'#6366f1',borderRadius:4,yAxisID:'y'},
+  {type:'line',label:'% acumulado',data:cum,borderColor:C.amber,backgroundColor:C.amber,tension:.3,yAxisID:'y1',pointRadius:4}
+]},options:{maintainAspectRatio:false,plugins:{legend:{labels:{color:C.ink,boxWidth:12}},
+  tooltip:{callbacks:{label:c=>c.dataset.type==='line'?('Acumulado: '+c.parsed.y+'%'):(brl(c.parsed.y))}}},
+  scales:{y:{ticks:{callback:v=>(v/1000)+'k'}},y1:{position:'right',min:0,max:100,grid:{display:false},ticks:{callback:v=>v+'%'}}}}});
+</script>
+</body>
+</html>
